@@ -17,7 +17,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <CalculateSGPA /> },
       { path: "RecentCalculation", element: <RecentCalculation /> },
-      { path: "RecentCalulation/:id", element: <MarksView></MarksView> },
+      { path: "RecentCalculation/:id", element: <MarksView></MarksView> },
       { path: "Donate", element: <Donate /> },
       { path: "ResultLinks", element: <ResultLinks /> },
       { path: "FAQ", element: <FAQ /> },
