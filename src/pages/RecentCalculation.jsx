@@ -6,7 +6,27 @@ export default function RecentCalculation() {
   const [savedCalculations, setsavedCalculations] = useState(() => {
     return JSON.parse(localStorage.getItem("savedCalculations") || "[]")
   })
+  const [inputvalue, setInputValue] = useState("")
+  const [filteredList, setFilteredList] = useState(savedCalculations)
   const inputRef = useRef()
+
+  function handleInputChange(e) {
+    const searchTerm = e.target.value
+    setInputValue(searchTerm)
+
+    const filteredItems = savedCalculations.filter((calculation) => {
+      return (
+        calculation.cleanedText.name
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        calculation.cleanedText.USN.toLowerCase().includes(
+          searchTerm.toLowerCase()
+        )
+      )
+    })
+
+    setFilteredList(filteredItems)
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -51,9 +71,10 @@ export default function RecentCalculation() {
               {/* Input */}
               <input
                 ref={inputRef}
-                defaultValue={"default value"}
+                value={inputvalue}
                 type="text"
-                placeholder={"search USN or Semester"}
+                onChange={handleInputChange}
+                placeholder={"Search USN or Name"}
                 className="flex-1 px-4 py-2 bg-transparent outline-none rounded-full text-sm md:text-base"
               />
 
@@ -98,30 +119,38 @@ export default function RecentCalculation() {
           {/* all cards */}
 
           {savedCalculations.length > 0 ? (
-            savedCalculations.map((calculation) => (
-              <Link
-                className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800"
-                key={calculation.id}
-                to={calculation.id}
-              >
-                <h2 className="text-xl font-bold dark:text-gray-100 text-center">
-                  {calculation.cleanedText.USN}
-                </h2>
+            filteredList.length > 0 ? (
+              filteredList.map((calculation) => (
+                <Link
+                  className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800"
+                  key={calculation.id}
+                  to={calculation.id}
+                >
+                  <h2 className="text-xl font-bold dark:text-gray-100 text-center">
+                    {calculation.cleanedText.USN}
+                  </h2>
 
-                <div className="text-md p-1 text-gray-700 dark:text-gray-100 font-semibold">
-                  Name: {calculation.cleanedText.name}
-                </div>
-                <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
-                  SGPA:{" "}
-                  <span className="text-2xl bg-primary-500 rounded-2xl px-2">
-                    {calculation.cgpa}
-                  </span>
-                </div>
-                <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
-                  Semester: {calculation.cleanedText.semester}
-                </div>
-              </Link>
-            ))
+                  <div className="text-md p-1 text-gray-700 dark:text-gray-100 font-semibold">
+                    Name: {calculation.cleanedText.name}
+                  </div>
+                  <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
+                    SGPA:{" "}
+                    <span className="text-2xl bg-primary-500 rounded-2xl px-2">
+                      {calculation.cgpa}
+                    </span>
+                  </div>
+                  <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
+                    Semester: {calculation.cleanedText.semester}
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <div className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800">
+                <h2 className="text-xl font-bold dark:text-gray-100 text-center">
+                  No Matches Found
+                </h2>
+              </div>
+            )
           ) : (
             <div className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800">
               <h2 className="text-xl font-bold dark:text-gray-100 text-center">
