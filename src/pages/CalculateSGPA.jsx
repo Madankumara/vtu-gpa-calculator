@@ -12,6 +12,10 @@ export default function calCalculateSGPA() {
   const [fileContent, setFileContent] = useState(null)
   const fileInputRef = useRef(null)
 
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+  const [inValidPdf, setInValidPdf] = useState(false)
+
   function extractNameUsnSemSubjects(rawText) {
     const subjectPattern =
       /[A-Z]{3,5}\d{2,3}[A-Z]?\s+[\w\s\/,-]+?\s+\d+\s+\d+\s+\d+\s+[PFWAXN]{1,2}\s+\d{4}-\d{2}-\d{2}/g
@@ -209,10 +213,19 @@ export default function calCalculateSGPA() {
     const file = event.target.files[0]
     if (file) {
       setFileName(file.name)
+      setLoading(true)
       setFileContent(null)
+      setInValidPdf(false)
+      setError(false)
+
       try {
         const arrayBuffer = await file.arrayBuffer()
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
+
+        if (pdf.numPages > 2) {
+          setInValidPdf(true)
+          return
+        }
 
         let allText = ""
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -249,7 +262,10 @@ export default function calCalculateSGPA() {
         console.log(idAndCreditsMapper)
         console.log(creditsAndMarks)
       } catch (error) {
+        setError(true)
         console.error("Error processing file:", error)
+      } finally {
+        setLoading(false)
       }
     }
   }
@@ -305,6 +321,72 @@ export default function calCalculateSGPA() {
             <Link to="/FAQ">Where can I get Results PDF?</Link>
           </div>
         </div>
+
+        {/* CGPA loading card */}
+        {loading && (
+          <div className="flex justify-center mt-6">
+            <div
+              className="
+          w-64 p-6 text-center rounded-2xl border border-slate-200
+          shadow bg-white dark:bg-slate-900 dark:border-slate-700
+        "
+            >
+              <h3 className="text-lg font-semibold mb-2 text-text-light dark:text-text-dark">
+                Your SGPA
+              </h3>
+              <p className="text-4xl font-extrabold text-primary-500">
+                Loading...
+              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 underline">
+                <Link to="/Donate">Consider Donating</Link>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Invalid PDF card */}
+        {inValidPdf && (
+          <div className="flex justify-center mt-6">
+            <div
+              className="
+          w-64 p-6 text-center rounded-2xl border border-slate-200
+          shadow bg-white dark:bg-slate-900 dark:border-slate-700
+        "
+            >
+              <h3 className="text-lg font-semibold mb-2 text-text-light dark:text-text-dark">
+                Your SGPA
+              </h3>
+              <p className="text-4xl font-extrabold text-red-500">
+                Invalid PDF
+              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 underline">
+                <Link to="/Donate">Consider Donating</Link>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/*Error card */}
+        {error && (
+          <div className="flex justify-center mt-6">
+            <div
+              className="
+          w-64 p-6 text-center rounded-2xl border border-slate-200
+          shadow bg-white dark:bg-slate-900 dark:border-slate-700
+        "
+            >
+              <h3 className="text-lg font-semibold mb-2 text-text-light dark:text-text-dark">
+                Your SGPA
+              </h3>
+              <p className="text-4xl font-extrabold text-red-500">
+                Error Calculating
+              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 underline">
+                <Link to="/Donate">Consider Donating</Link>
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* CGPA result card */}
         {fileContent && (
