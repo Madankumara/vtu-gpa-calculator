@@ -1,4 +1,3 @@
-import "./App.css"
 import { Outlet, Link } from "react-router-dom"
 import {
   Link2Icon,
@@ -37,21 +36,21 @@ export default function SidebarLayout() {
                 SGPA Calculator <Calculator></Calculator>
               </Link>
               <Link
-                to="/RecentCalculation"
+                to="/recent-calculations"
                 className=" text-sm hover:text-white hover:bg-blue-400 bg-blue-900 flex justify-between rounded-md p-2"
                 onClick={() => setIsOpen(!isOpen)}
               >
                 Recent Calculation <History></History>
               </Link>
               <Link
-                to="/ResultLinks"
+                to="result-links"
                 className=" text-sm hover:text-white hover:bg-blue-400 bg-blue-900 flex justify-between rounded-md p-2"
                 onClick={() => setIsOpen(!isOpen)}
               >
                 All Results Links <Link2Icon />
               </Link>
               <Link
-                to="/Donate"
+                to="/donate"
                 className=" text-sm hover:text-white hover:bg-blue-400 bg-blue-900 flex justify-between rounded-md p-2"
                 onClick={() => setIsOpen(!isOpen)}
               >
@@ -59,7 +58,7 @@ export default function SidebarLayout() {
               </Link>
 
               <Link
-                to="/FAQ"
+                to="/faq"
                 className=" text-sm hover:text-white hover:bg-blue-400 bg-blue-900 flex justify-between rounded-md p-2"
                 onClick={() => setIsOpen(!isOpen)}
               >

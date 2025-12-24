@@ -115,7 +115,7 @@ export default function MarksView() {
         {/* Back link */}
         <div className="mt-8">
           <Link
-            to="/RecentCalculation"
+            to="/recent-calculations"
             className="
               inline-flex items-center
               bg-primary-500 
