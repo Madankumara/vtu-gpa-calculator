@@ -11,6 +11,7 @@ import calculateSgpa from "../utils/calculateSgpa"
 import { extractNameUsnSemSubjects, marksandcode } from "../utils/parsers"
 import mergeArraysById from "../utils/mergeArraysById"
 import saveToLocalStorage from "../utils/saveToLocalStorage"
+import { readPdfText } from "../utils/readPdfText"
 
 export default function CalculateSGPA() {
   const [fileName, setFileName] = useState("")
@@ -32,20 +33,7 @@ export default function CalculateSGPA() {
       setError(false)
 
       try {
-        const arrayBuffer = await file.arrayBuffer()
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
-
-        if (pdf.numPages > 2) {
-          setInValidPdf(true)
-          return
-        }
-
-        let allText = ""
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i)
-          const textContent = await page.getTextContent()
-          allText += textContent.items.map((t) => t.str).join(" ") + "\n\n"
-        }
+        const allText = await readPdfText(file)
         console.log(allText)
         const allInfo = {}
 
@@ -77,8 +65,12 @@ export default function CalculateSGPA() {
         console.log(idAndCreditsMapper)
         console.log(creditsAndMarks)
       } catch (error) {
-        setError(true)
-        console.error("Error processing file:", error)
+        if (error === "INVALID_PDF") {
+          setInValidPdf(true)
+        } else {
+          setError(true)
+          console.error("Error processing file:", error)
+        }
       } finally {
         setLoading(false)
       }
