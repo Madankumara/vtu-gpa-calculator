@@ -1,34 +1,13 @@
 import { Link } from "react-router-dom"
 import Header from "../components/Header"
 import { useMemo, useRef, useState } from "react"
+import { getSavedCalculations } from "../utils/getSavedCalculations"
+import { useRecentCalculations } from "../hooks/useRecentCalculations"
 
 export default function RecentCalculation() {
-  const [savedCalculations, setsavedCalculations] = useState(() => {
-    return JSON.parse(localStorage.getItem("savedCalculations") || "[]")
-  })
-  const [inputvalue, setInputValue] = useState("")
-
   const inputRef = useRef()
-
-  function handleInputChange(e) {
-    const searchTerm = e.target.value
-    setInputValue(searchTerm)
-  }
-
-  const filteredList = useMemo(() => {
-    if (!inputvalue) return savedCalculations
-
-    return savedCalculations.filter((calculation) => {
-      return (
-        calculation.cleanedText.name
-          .toLowerCase()
-          .includes(inputvalue.toLowerCase()) ||
-        calculation.cleanedText.USN.toLowerCase().includes(
-          inputvalue.toLowerCase()
-        )
-      )
-    })
-  }, [inputvalue, savedCalculations])
+  const { inputvalue, setInputValue, savedCalculations, filteredList } =
+    useRecentCalculations()
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -75,7 +54,7 @@ export default function RecentCalculation() {
                 ref={inputRef}
                 value={inputvalue}
                 type="text"
-                onChange={handleInputChange}
+                onChange={(e) => setInputValue(e.target.value)}
                 placeholder={"Search USN or Name"}
                 className="flex-1 px-4 py-2 bg-transparent outline-none rounded-full text-sm md:text-base"
               />
