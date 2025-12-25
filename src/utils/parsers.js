@@ -5,7 +5,7 @@ export function extractNameUsnSemSubjects(rawText) {
   console.log(subjectsArray)
 
   const namePattern = /\:[A-Z\s]+\s/g
-  const name = rawText.match(namePattern)[1].trim().substring(1)
+  const name = rawText.match(namePattern)[1].trim().substring(1).trim()
   console.log(name)
 
   const semesterPattern = /Semester : (\d+)/g
