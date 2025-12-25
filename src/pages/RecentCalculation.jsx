@@ -3,6 +3,7 @@ import Header from "../components/Header"
 import { useMemo, useRef, useState } from "react"
 import { getSavedCalculations } from "../utils/getSavedCalculations"
 import { useRecentCalculations } from "../hooks/useRecentCalculations"
+import CalculationCard from "../components/CalculationCard"
 
 export default function RecentCalculation() {
   const inputRef = useRef()
@@ -102,28 +103,10 @@ export default function RecentCalculation() {
           {savedCalculations.length > 0 ? (
             filteredList.length > 0 ? (
               filteredList.map((calculation) => (
-                <Link
-                  className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800"
+                <CalculationCard
                   key={calculation.id}
-                  to={calculation.id}
-                >
-                  <h2 className="text-xl font-bold dark:text-gray-100 text-center">
-                    {calculation.cleanedText.USN}
-                  </h2>
-
-                  <div className="text-md p-1 text-gray-700 dark:text-gray-100 font-semibold">
-                    Name: {calculation.cleanedText.name}
-                  </div>
-                  <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
-                    SGPA:{" "}
-                    <span className="text-2xl bg-primary-500 rounded-2xl px-2">
-                      {calculation.cgpa}
-                    </span>
-                  </div>
-                  <div className="text-lg p-1 text-gray-700 dark:text-gray-100">
-                    Semester: {calculation.cleanedText.semester}
-                  </div>
-                </Link>
+                  calculation={calculation}
+                />
               ))
             ) : (
               <div className="bg-white p-6 shadow-lg rounded-lg dark:bg-gray-800">
