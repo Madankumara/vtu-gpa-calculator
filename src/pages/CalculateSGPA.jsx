@@ -12,6 +12,7 @@ import { extractNameUsnSemSubjects, marksandcode } from "../utils/parsers"
 import mergeArraysById from "../utils/mergeArraysById"
 import saveToLocalStorage from "../utils/saveToLocalStorage"
 import { readPdfText } from "../utils/readPdfText"
+import { processResultPdf } from "../utils/processResultPdf"
 
 export default function CalculateSGPA() {
   const [fileName, setFileName] = useState("")
@@ -33,37 +34,8 @@ export default function CalculateSGPA() {
       setError(false)
 
       try {
-        const allText = await readPdfText(file)
-        console.log(allText)
-        const allInfo = {}
-
-        const cleanedText = extractNameUsnSemSubjects(allText)
-        allInfo.cleanedText = cleanedText
-
-        const marksAndCodeObjects = cleanedText.subjectsArray.map(marksandcode)
-
-        const idAndCreditsMapper = getSemesterCredits(
-          Number(cleanedText.semester)
-        )
-
-        const creditsAndMarks = mergeArraysById(
-          idAndCreditsMapper,
-          marksAndCodeObjects
-        )
-        allInfo.creditsAndMarks = creditsAndMarks
-
-        const cgpa = calculateSgpa(creditsAndMarks)
-        allInfo.cgpa = cgpa
-
-        allInfo.id = `${allInfo.cleanedText.semester}_${allInfo.cleanedText.USN}_${allInfo.cgpa}`
-
+        const allInfo = await processResultPdf(file)
         setFileContent(allInfo)
-        saveToLocalStorage(allInfo)
-
-        //log statements
-        console.log(marksAndCodeObjects)
-        console.log(idAndCreditsMapper)
-        console.log(creditsAndMarks)
       } catch (error) {
         if (error === "INVALID_PDF") {
           setInValidPdf(true)
