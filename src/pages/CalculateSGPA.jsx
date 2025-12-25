@@ -6,48 +6,19 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.3.136/build/pdf.min.mjs"
 import { GraduationCap, Upload } from "lucide-react"
 import { Link } from "react-router-dom"
-import getSemesterCredits from "../utils/getSemesterCredits"
-import calculateSgpa from "../utils/calculateSgpa"
-import { extractNameUsnSemSubjects, marksandcode } from "../utils/parsers"
-import mergeArraysById from "../utils/mergeArraysById"
-import saveToLocalStorage from "../utils/saveToLocalStorage"
-import { readPdfText } from "../utils/readPdfText"
-import { processResultPdf } from "../utils/processResultPdf"
+
+import { useCalculateSGPA } from "../hooks/useCalculateSGPA"
 
 export default function CalculateSGPA() {
-  const [fileName, setFileName] = useState("")
-  const [fileContent, setFileContent] = useState(null)
+  const {
+    fileName,
+    fileContent,
+    loading,
+    error,
+    inValidPdf,
+    handleFileChange,
+  } = useCalculateSGPA()
   const fileInputRef = useRef(null)
-
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(false)
-  const [inValidPdf, setInValidPdf] = useState(false)
-
-  const handleFileChange = async (event) => {
-    console.log("file uploqaded")
-    const file = event.target.files[0]
-    if (file) {
-      setFileName(file.name)
-      setLoading(true)
-      setFileContent(null)
-      setInValidPdf(false)
-      setError(false)
-
-      try {
-        const allInfo = await processResultPdf(file)
-        setFileContent(allInfo)
-      } catch (error) {
-        if (error === "INVALID_PDF") {
-          setInValidPdf(true)
-        } else {
-          setError(true)
-          console.error("Error processing file:", error)
-        }
-      } finally {
-        setLoading(false)
-      }
-    }
-  }
 
   const handleButtonClick = () => {
     fileInputRef.current.click() // Trigger the hidden input's click event
