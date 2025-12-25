@@ -1,32 +1,34 @@
 import { Link } from "react-router-dom"
 import Header from "../components/Header"
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 
 export default function RecentCalculation() {
   const [savedCalculations, setsavedCalculations] = useState(() => {
     return JSON.parse(localStorage.getItem("savedCalculations") || "[]")
   })
   const [inputvalue, setInputValue] = useState("")
-  const [filteredList, setFilteredList] = useState(savedCalculations)
+
   const inputRef = useRef()
 
   function handleInputChange(e) {
     const searchTerm = e.target.value
     setInputValue(searchTerm)
+  }
 
-    const filteredItems = savedCalculations.filter((calculation) => {
+  const filteredList = useMemo(() => {
+    if (!inputvalue) return savedCalculations
+
+    return savedCalculations.filter((calculation) => {
       return (
         calculation.cleanedText.name
           .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
+          .includes(inputvalue.toLowerCase()) ||
         calculation.cleanedText.USN.toLowerCase().includes(
-          searchTerm.toLowerCase()
+          inputvalue.toLowerCase()
         )
       )
     })
-
-    setFilteredList(filteredItems)
-  }
+  }, [inputvalue, savedCalculations])
 
   function handleSubmit(event) {
     event.preventDefault()
