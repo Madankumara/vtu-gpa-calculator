@@ -36,9 +36,3 @@ describe("extractNameUsnSemSubjects", () => {
     ).toBe(true)
   })
 })
-
-describe("#tests for you", () => {
-  it("should pass", () => {
-    expect("x").toBe("x")
-  })
-})
